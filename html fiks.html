@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rumah Rajut</title>
+<style>
+body {font-family: Arial; margin:0; background:#ffe4ec;}
+header {background:#ff69b4; padding:15px; color:white; display:flex; justify-content:space-between; align-items:center;}
+.logo {display:flex; align-items:center; gap:10px;}
+.logo img {width:40px;}
+nav a {margin:0 10px; color:white; text-decoration:none;}
+nav a:hover {text-decoration:underline;}
+.cart {cursor:pointer; background:white; color:#ff69b4; padding:8px 12px; border-radius:20px; font-weight:bold;}
+.section {padding:30px; display:none;}
+.active {display:block;}
+.banner {width:100%; height:300px; background:url('https://images.unsplash.com/photo-1523381210434-271e8be1f52b') center/cover no-repeat; border-radius:15px; display:flex; align-items:center; justify-content:center; color:white; font-size:30px; font-weight:bold;}
+.products {display:grid; grid-template-columns:repeat(4,1fr); gap:15px;}
+.card {background:white; padding:15px; border-radius:10px; text-align:center; box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+.card img {width:100%; height:180px; object-fit:cover; border-radius:8px;}
+button {background:#ff69b4; color:white; border:none; padding:10px; cursor:pointer; border-radius:5px;}
+footer {background:#ff85c1; color:white; text-align:center; padding:20px; margin-top:40px;}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">
+<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCXdkxhFNN81eXsNDqUm5v71qgnm3N-pD4rQ&s">
+<span>Rumah Rajut</span>
+</div>
+<nav>
+<a onclick="showSection('home')">Beranda</a>   
+<a onclick="showSection('products')">Produk</a>
+<a onclick="showSection('about')">Tentang</a>
+<a onclick="showSection('contact')">Kontak</a>
+<a onclick="showSection('payment')">Pembayaran</a>
+</nav>
+<div class="cart" onclick="showSection('cart')">🛒 (<span id="cartCount">0</span>)</div>
+</header>
+
+<div id="home" class="section active">
+<div class="banner">Temukan Cardigan Favoritmu Sekarang!</div>
+<h2>Beranda</h2>
+<h2>Selamat Datang di Rumah Rajut</h2>
+<p>Hangatkan harimu dengan cardigan rajut berkualitas, nyaman dipakai, dan stylish untuk segala suasana. Temukan gaya terbaikmu di sini.</p>
+</div>
+
+<div id="products" class="section">
+<h2>Produk</h2>
+<div class="products" id="productList"></div>
+</div>
+
+<div id="about" class="section">
+<h2>Tentang Kami</h2>
+<p>Rumah Rajut adalah brand yang menyediakan cardigan rajut berkualitas dengan desain modern dan nyaman dipakai.
+ Kami menghadirkan berbagai pilihan model yang cocok untuk gaya santai maupun formal.
+Dengan bahan yang lembut dan detail yang diperhatikan, kami ingin memberikan produk yang tidak hanya stylish, tetapi juga nyaman untuk digunakan sehari-hari.
+Rumah Rajut – Hangat dan Stylish setiap saat.</p>
+</div>
+
+<div id="contact" class="section">
+<h2>Kontak</h2>
+<p>Email: rumahrajut@email.com</p>
+<p>Instagram: @rumahrajut</p>
+<p>WhatsApp: 08123456789</p>
+<h2>Alamat Toko</h2>
+<p>Jl. Rajut Indah No. 12, Bandung, Jawa Barat, Indonesia</p>
+</div>
+
+<div id="cart" class="section">
+<h2>Keranjang</h2>
+<div id="cartItems"></div>
+<h3>Total: Rp <span id="totalPrice">0</span></h3>
+</div>
+
+<div id="payment" class="section">
+<h2>Pembayaran</h2>
+<p>Total: Rp <span id="totalPayment">0</span></p>
+<button onclick="checkout()">Bayar Sekarang</button>
+</div>
+
+<footer>
+<h2>Rumah Rajut</h2>
+</footer>
+
+<script>
+const products = [
+{name:"Cardigan Pink Soft", price:150000, img:"https://media2.newlookassets.com/i/newlook/893771570M5/womens/clothing/knitwear/pink-soft-knit-crew-neck-cardigan.jpg"},
+{name:"Cardigan Oversize", price:180000, img:"https://cdn-jpr.jawapos.com/images/14/2025/06/25/Screenshot_20250625_152845_Chrome-3570080993.jpg"},
+{name:"Cardigan Korean Style", price:170000, img:"https://mariam-col.com/cdn/shop/files/asymmetric-belted-knit-cardigan-korean-style-button-front-sweaterms201-1900628.jpg"},
+{name:"Cardigan Rajut Premium", price:200000, img:"https://images.tokopedia.net/img/cache/700/aphluv/1997/1/1/04e6b22217da4971b371d6249a3c14d7~.jpeg.webp"},
+{name:"Cardigan Casual", price:140000, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRY-D4n__M5zB-bgoxZqjfOY1MZIPZNuGtywA&s"},
+{name:"Cardigan Crop", price:160000, img:"https://cdn.jualaku.id/media/file/2024/ef771ecc-d767-4e28-a2be-9546c5a7a87c.webp"},
+{name:"Cardigan Hoodie", price:190000, img:"https://i.ytimg.com/vi/2hZkc-YsB7A/maxresdefault.jpg"},
+{name:"Cardigan Vintage", price:175000, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQOcby3qqQhnhLvOQINrIwG879-8_wq9yhNkA&s"}
+];
+
+let cart = [];
+
+function showSection(id){
+ document.querySelectorAll('.section').forEach(sec=>sec.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+
+function loadProducts(){
+ let html='';
+ products.forEach((p,i)=>{
+ html+=`<div class="card">
+ <img src="${p.img}">
+ <h3>${p.name}</h3>
+ <p>Rp ${p.price}</p>
+ <button onclick="addToCart(${i})">Tambah</button>
+ </div>`;
+ });
+ document.getElementById('productList').innerHTML=html;
+}
+
+function addToCart(i){
+ cart.push(products[i]);
+ renderCart();
+}
+
+function renderCart(){
+ let html='';
+ let total=0;
+ cart.forEach(item=>{
+ html+=`<p>${item.name} - Rp ${item.price}</p>`;
+ total+=item.price;
+ });
+ document.getElementById('cartItems').innerHTML=html;
+ document.getElementById('totalPrice').innerText=total;
+ document.getElementById('totalPayment').innerText=total;
+ document.getElementById('cartCount').innerText=cart.length;
+}
+
+function checkout(){
+ alert('Pembayaran berhasil!');
+ cart=[];
+ renderCart();
+ showSection('home');
+}
+
+loadProducts();
+</script>
+
+</body>
+</html>
